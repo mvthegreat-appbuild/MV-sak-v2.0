@@ -241,6 +241,30 @@ svg{display:block}
     return get('https://query1.finance.yahoo.com/v8/finance/chart/'+ys+'?interval=1d&range=1d',true)
       .then(function(j){return j.chart.result[0].meta.regularMarketPrice}).catch(function(){return NaN});
   }
+  /* 5-year median PE from the Screener PE chart */
+  function medPE(html){
+    var m=html.match(/data-warehouse-id=["']?(\d+)/);
+    if(!m)return Promise.resolve(NaN);
+    var url='https://www.screener.in/api/company/'+m[1]+'/chart/?q='+encodeURIComponent('Price to Earning-Median PE-EPS')+'&days=1825&consolidated=true';
+    return get(url,true).then(function(j){
+      var ds=(j&&j.datasets)||[],md=null,pe=null;
+      ds.forEach(function(s){
+        var t=(s.metric||s.label||'');
+        if(/median/i.test(t))md=s;
+        else if(/price to earning/i.test(t))pe=s;
+      });
+      if(md){
+        var x=num(String(md.label||'').split('=')[1]);
+        if(!isNaN(x))return x;
+        if(md.values&&md.values.length)return num(md.values[md.values.length-1][1]);
+      }
+      if(pe&&pe.values&&pe.values.length){
+        var a=pe.values.map(function(r){return num(r[1])}).filter(function(z){return !isNaN(z)}).sort(function(p,q){return p-q});
+        if(a.length){var h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2}
+      }
+      return NaN;
+    }).catch(function(){return NaN});
+  }
   function fetchAll(){
     var q=$('nm').value.trim();if(!q)return;
     setSt('Fetching '+q.toUpperCase()+' ...');
@@ -249,12 +273,13 @@ svg{display:block}
     .then(function(html){
       var d=parsePage(html);
       if(isNaN(d.price)&&isNaN(d.pe))throw new Error('not found');
-      return yahooPrice(sym).then(function(p){d.cmp=isNaN(p)?d.price:p;return d});
+      return Promise.all([yahooPrice(sym),medPE(html)]).then(function(r){d.cmp=isNaN(r[0])?d.price:r[0];d.med=r[1];return d});
     }).then(function(d){
       if(isNaN(d.eps)&&d.price&&d.pe)d.eps=d.price/d.pe;
       if(!isNaN(d.cmp))$('cmp').value=r2(d.cmp);
       if(!isNaN(d.eps))$('eps').value=r2(d.eps);
-      if(!isNaN(d.pe))$('pe').value=r2(d.pe);
+      if(!isNaN(d.med))$('pe').value=r2(d.med);
+      else if(!isNaN(d.pe))$('pe').value=r2(d.pe);
       var gx=$('gx');
       if(d.g.length){
         var avg=d.g.reduce(function(a,b){return a+b[1]},0)/d.g.length;
@@ -263,7 +288,8 @@ svg{display:block}
       }else{gx.textContent='Growth not found - enter it manually.'}
       cur=sym;curName=d.name||sym;
       calc();upsert(true);
-      setSt((d.name||q.toUpperCase())+' \u00B7 updated '+new Date().toLocaleTimeString()+' \u00B7 saved in Analysed Stocks');
+      var pt='PE now '+(isNaN(d.pe)?'-':d.pe)+' \u00B7 5Y median PE '+(isNaN(d.med)?'not found, used current PE':r2(d.med));
+      setSt((d.name||q.toUpperCase())+' \u00B7 '+pt+' \u00B7 saved in Analysed Stocks');
     }).catch(function(){
       setSt("Couldn't fetch data (check internet or the stock name). You can still type the values.",true);
     });
