@@ -121,7 +121,7 @@ svg{display:block}
 
 <script>
 (function(){
-  var ids=['nm','cmp','eps','gr','pe'],LK='mvsak_list',cur=null,curName='',last=null,filter='all',dbgL=[],reqId=0,savedNormalGr=null;
+  var ids=['nm','cmp','eps','gr','pe'],LK='mvsak_list',cur=null,curName='',last=null,filter='all',dbgL=[],reqId=0;
   function $(id){return document.getElementById(id)}
   function v(id){return parseFloat($(id).value)||0}
   function f(n){return Math.round(n).toLocaleString('en-IN')}
@@ -135,6 +135,14 @@ svg{display:block}
     var b=isBank();
     $('lbE').textContent=b?'Book Value (Price BV)':'EPS';
     $('lbP').textContent=b?'Median P/B (5Y)':'Expected PE (5Y median)';
+  }
+  function wAvg(g){
+    var tw=0,ws=0;
+    g.forEach(function(x){
+      var k=x[0],w=/10/.test(k)?1:/5/.test(k)?2:/3/.test(k)?3:/ttm/i.test(k)?4:2;
+      tw+=w;ws+=x[1]*w;
+    });
+    return tw?ws/tw:0;
   }
   function save(){try{var o={};ids.forEach(function(i){o[i]=$(i).value});o.bk=isBank();localStorage.setItem('mvsak',JSON.stringify(o))}catch(e){}}
   function load(){try{var o=JSON.parse(localStorage.getItem('mvsak')||'null');if(o){ids.forEach(function(i){if(o[i]!==undefined)$(i).value=o[i]});$('bk').checked=!!o.bk}}catch(e){}}
@@ -189,9 +197,9 @@ svg{display:block}
     else if(act==='del'){if(confirm('Remove '+a[i].name+' from Analysed Stocks?')){a.splice(i,1);saveList(a);if(cur===s)cur=null;updCount();renderList()}}
     else if(act==='open'){
       var x=a[i];
-      $('bk').checked=!!x.bk;mode();savedNormalGr=null;
+      $('bk').checked=!!x.bk;mode();
       $('nm').value=x.sym;$('cmp').value=r2(x.cmp);$('eps').value=r2(x.eps);$('gr').value=r2(x.g);$('pe').value=r2(x.pe);
-      cur=x.sym;curName=x.name;$('gx').textContent=x.bk?'Bank mode: growth is your assumed Book Value growth % (edit it if needed).':'';
+      cur=x.sym;curName=x.name;$('gx').textContent='';
       calc();show(1);
       setSt(x.name+' \u00B7 saved analysis from '+new Date(x.ts).toLocaleDateString('en-IN')+'. Tap search to refresh.');
     }
@@ -356,21 +364,22 @@ svg{display:block}
         var pbNow=(!isNaN(px)&&!isNaN(d.bv)&&d.bv>0)?px/d.bv:NaN;
         if(!isNaN(d.med))$('pe').value=r2(d.med);
         else if(!isNaN(pbNow))$('pe').value=r2(pbNow);
-        gx.textContent='Bank mode: growth is your assumed Book Value growth % (edit it if needed).';
         pt='Book Value '+(isNaN(d.bv)?'NOT FOUND':d.bv)+' \u00B7 P/B now '+(isNaN(pbNow)?'-':r2(pbNow))+' \u00B7 5Y median P/B '+(isNaN(d.med)?'NOT FOUND ('+why+'), used current P/B':r2(d.med));
       }else{
         if(isNaN(d.eps)&&d.price&&d.pe)d.eps=d.price/d.pe;
         if(!isNaN(d.eps))$('eps').value=r2(d.eps);
         if(!isNaN(d.med))$('pe').value=r2(d.med);
         else if(!isNaN(d.pe))$('pe').value=r2(d.pe);
-        if(d.g.length){
-          var avg=d.g.reduce(function(a,b){return a+b[1]},0)/d.g.length;
-          $('gr').value=r2(avg);
-          gx.textContent='Profit growth: '+d.g.map(function(x){return x[0].replace(' Years','Y')+' '+x[1]+'%'}).join(' \u00B7 ')+' \u2192 average '+r2(avg)+'%';
-        }else{gx.textContent='Growth not found - enter it manually.'}
         pt='PE now '+(isNaN(d.pe)?'-':d.pe)+' \u00B7 5Y median PE '+(isNaN(d.med)?'NOT FOUND ('+why+'), used current PE':r2(d.med));
       }
-      savedNormalGr=null;cur=sym;curName=d.name||sym;
+      if(d.g.length){
+        var avg=wAvg(d.g);
+        $('gr').value=r2(avg);
+        gx.textContent='Profit growth: '+d.g.map(function(x){return x[0].replace(' Years','Y')+' '+x[1]+'%'}).join(' \u00B7 ')+' \u2192 weighted avg '+r2(avg)+'%';
+      }else{
+        gx.textContent='Growth not found - enter it manually.';
+      }
+      cur=sym;curName=d.name||sym;
       calc();upsert(true);
       setSt((d.name||q.toUpperCase())+' \u00B7 '+pt,isNaN(d.med));
     }).catch(function(e){
@@ -380,18 +389,10 @@ svg{display:block}
   }
   $('go').addEventListener('click',fetchAll);
   $('nm').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('nm').blur();fetchAll()}});
-  $('nm').addEventListener('input',function(){cur=null;savedNormalGr=null});
+  $('nm').addEventListener('input',function(){cur=null});
   $('bk').addEventListener('change',function(){
     var active=cur;
     cur=null;mode();
-    if(isBank()){
-      savedNormalGr=$('gr').value;
-      $('gr').value='15';
-      $('gx').textContent='Bank mode: growth is your assumed Book Value growth % (edit it if needed).';
-    }else{
-      if(savedNormalGr!==null&&!active)$('gr').value=savedNormalGr;
-      $('gx').textContent='';
-    }
     calc();
     if(active)fetchAll();
   });
