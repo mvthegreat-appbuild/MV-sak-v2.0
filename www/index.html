@@ -67,7 +67,7 @@ svg{display:block}
 </head>
 <body>
 <div class="app">
-  <div class="hd"><b>MV SAK</b><span>(Stock Analysis Kit) v4</span></div>
+  <div class="hd"><b>MV SAK</b><span>(Stock Analysis Kit) v5</span></div>
 
   <div id="v1">
     <div class="g full" style="--bg:linear-gradient(#2c2f3c,#0d0e14);--c:#a79bff">
@@ -121,7 +121,7 @@ svg{display:block}
 
 <script>
 (function(){
-  var ids=['nm','cmp','eps','gr','pe'],LK='mvsak_list',cur=null,curName='',last=null,filter='all',dbgL=[];
+  var ids=['nm','cmp','eps','gr','pe'],LK='mvsak_list',cur=null,curName='',last=null,filter='all',dbgL=[],reqId=0,savedNormalGr=null;
   function $(id){return document.getElementById(id)}
   function v(id){return parseFloat($(id).value)||0}
   function f(n){return Math.round(n).toLocaleString('en-IN')}
@@ -189,9 +189,9 @@ svg{display:block}
     else if(act==='del'){if(confirm('Remove '+a[i].name+' from Analysed Stocks?')){a.splice(i,1);saveList(a);if(cur===s)cur=null;updCount();renderList()}}
     else if(act==='open'){
       var x=a[i];
-      $('bk').checked=!!x.bk;mode();
+      $('bk').checked=!!x.bk;mode();savedNormalGr=null;
       $('nm').value=x.sym;$('cmp').value=r2(x.cmp);$('eps').value=r2(x.eps);$('gr').value=r2(x.g);$('pe').value=r2(x.pe);
-      cur=x.sym;curName=x.name;$('gx').textContent='';
+      cur=x.sym;curName=x.name;$('gx').textContent=x.bk?'Bank mode: growth is your assumed Book Value growth % (edit it if needed).':'';
       calc();show(1);
       setSt(x.name+' \u00B7 saved analysis from '+new Date(x.ts).toLocaleDateString('en-IN')+'. Tap search to refresh.');
     }
@@ -234,6 +234,11 @@ svg{display:block}
       var m=a&&a.length&&a[0].url&&a[0].url.match(/\/company\/([^\/]+)/);
       if(!m)throw new Error('none');return decodeURIComponent(m[1]);
     }).catch(function(){return q.toUpperCase().replace(/\s+/g,'')});
+  }
+  /* try the consolidated page first, then the standalone page (banks are often standalone only) */
+  function fetchPage(sym){
+    var base='https://www.screener.in/company/'+encodeURIComponent(sym)+'/';
+    return get(base+'consolidated/').catch(function(e){note('page: '+((e&&e.message)||e));return get(base)});
   }
   function parsePage(html){
     var doc=new DOMParser().parseFromString(html,'text/html'),o={g:[]},h1=doc.querySelector('h1');
@@ -288,11 +293,11 @@ svg{display:block}
       var a=pe.values.map(function(r){return num(r[1])}).filter(function(z){return !isNaN(z)}).sort(function(p,q){return p-q});
       if(a.length){var h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2}
     }
-    note('no median; sets: '+ds.map(function(s){return s.metric||s.label}).join(','));
+    note('no median; sets: '+(ds.length?ds.map(function(s){return s.metric||s.label}).join(','):'none'));
     return NaN;
   }
-  function chartMed(id,q){
-    var url='https://www.screener.in/api/company/'+id+'/chart/?q='+encodeURIComponent(q)+'&days=1825&consolidated=true';
+  function chartMed(id,q,cons){
+    var url='https://www.screener.in/api/company/'+id+'/chart/?q='+encodeURIComponent(q)+'&days=1825&consolidated='+cons;
     var xh={'X-Requested-With':'XMLHttpRequest','Referer':'https://www.screener.in/'};
     return get(url,true,xh).catch(function(){return get(url,true)}).then(readMed);
   }
@@ -313,39 +318,46 @@ svg{display:block}
     var list=[],m,tries=[],qs=pageQs(html,bank);
     var defs=bank?['Price to book value-Median PBV-Book value','Price to book value-Median PBV','Price to book value']:['Price to Earning-Median PE-EPS'];
     defs.forEach(function(d){if(qs.indexOf(d)<0)qs.push(d)});
-    if((m=html.match(/data-company-id=["']?(\d+)/)))list.push(m[1]);
-    if((m=html.match(/data-warehouse-id=["']?(\d+)/)))list.push(m[1]);
+    if((m=html.match(/data-company-id=["']?(\d+)/))&&list.indexOf(m[1])<0)list.push(m[1]);
+    if((m=html.match(/data-warehouse-id=["']?(\d+)/))&&list.indexOf(m[1])<0)list.push(m[1]);
     if(!list.length){note('no id on page');return Promise.resolve(NaN)}
-    list.forEach(function(id){qs.forEach(function(q){tries.push([id,q])})});
+    var isCons=/View\s+Standalone/i.test(html);
+    var cs=isCons?['true','false']:['false','true'];
+    qs.forEach(function(q){list.forEach(function(id){cs.forEach(function(c){tries.push([id,q,c])})})});
     var i=0;
     function next(){
       if(i>=tries.length)return Promise.resolve(NaN);
       var t=tries[i++];
-      return chartMed(t[0],t[1]).then(function(x){return isNaN(x)?next():x}).catch(function(e){note(String((e&&e.message)||e));return next()});
+      return chartMed(t[0],t[1],t[2]).then(function(x){return isNaN(x)?next():x}).catch(function(e){note(String((e&&e.message)||e));return next()});
     }
     return next();
   }
 
   function fetchAll(){
     var q=$('nm').value.trim();if(!q)return;
-    var bank=isBank();
+    var bank=isBank(),rid=++reqId;
     setSt('Fetching '+q.toUpperCase()+' ...');
     var sym;dbgL=[];
-    return findSym(q).then(function(s){sym=s;return get('https://www.screener.in/company/'+encodeURIComponent(sym)+'/consolidated/')})
-    .then(function(html){
+    return findSym(q).then(function(s){
+      if(rid!==reqId)return;
+      sym=s;return fetchPage(sym);
+    }).then(function(html){
+      if(rid!==reqId||!html)return;
       var d=parsePage(html);
-      if(isNaN(d.price)&&isNaN(d.pe)&&isNaN(d.bv))throw new Error('not found');
+      if(isNaN(d.price)&&isNaN(d.pe)&&isNaN(d.bv))throw new Error('page has no price data');
       return Promise.all([yahooPrice(sym),medianOf(html,bank)]).then(function(r){d.cmp=isNaN(r[0])?d.price:r[0];d.med=r[1];return d});
     }).then(function(d){
+      if(rid!==reqId||!d)return;
       var gx=$('gx'),pt,why=dbgL.join(' / ')||'unknown';
       if(!isNaN(d.cmp))$('cmp').value=r2(d.cmp);
       if(bank){
+        var px=!isNaN(d.price)?d.price:d.cmp;
         if(!isNaN(d.bv))$('eps').value=r2(d.bv);
-        var pbNow=(d.price&&d.bv)?d.price/d.bv:NaN;
+        var pbNow=(!isNaN(px)&&!isNaN(d.bv)&&d.bv>0)?px/d.bv:NaN;
         if(!isNaN(d.med))$('pe').value=r2(d.med);
         else if(!isNaN(pbNow))$('pe').value=r2(pbNow);
         gx.textContent='Bank mode: growth is your assumed Book Value growth % (edit it if needed).';
-        pt='Book Value '+(isNaN(d.bv)?'-':d.bv)+' \u00B7 P/B now '+(isNaN(pbNow)?'-':r2(pbNow))+' \u00B7 5Y median P/B '+(isNaN(d.med)?'NOT FOUND ('+why+'), used current P/B':r2(d.med));
+        pt='Book Value '+(isNaN(d.bv)?'NOT FOUND':d.bv)+' \u00B7 P/B now '+(isNaN(pbNow)?'-':r2(pbNow))+' \u00B7 5Y median P/B '+(isNaN(d.med)?'NOT FOUND ('+why+'), used current P/B':r2(d.med));
       }else{
         if(isNaN(d.eps)&&d.price&&d.pe)d.eps=d.price/d.pe;
         if(!isNaN(d.eps))$('eps').value=r2(d.eps);
@@ -358,20 +370,30 @@ svg{display:block}
         }else{gx.textContent='Growth not found - enter it manually.'}
         pt='PE now '+(isNaN(d.pe)?'-':d.pe)+' \u00B7 5Y median PE '+(isNaN(d.med)?'NOT FOUND ('+why+'), used current PE':r2(d.med));
       }
-      cur=sym;curName=d.name||sym;
+      savedNormalGr=null;cur=sym;curName=d.name||sym;
       calc();upsert(true);
       setSt((d.name||q.toUpperCase())+' \u00B7 '+pt,isNaN(d.med));
-    }).catch(function(){
-      setSt("Couldn't fetch data (check internet or the stock name). You can still type the values.",true);
+    }).catch(function(e){
+      if(rid!==reqId)return;
+      setSt("Couldn't fetch data ("+((e&&e.message)||'error')+(dbgL.length?' / '+dbgL.join(' / '):'')+"). Check internet or the stock name. You can still type the values.",true);
     });
   }
   $('go').addEventListener('click',fetchAll);
   $('nm').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('nm').blur();fetchAll()}});
-  $('nm').addEventListener('input',function(){cur=null});
+  $('nm').addEventListener('input',function(){cur=null;savedNormalGr=null});
   $('bk').addEventListener('change',function(){
+    var active=cur;
     cur=null;mode();
-    if(isBank())$('gr').value='15';
+    if(isBank()){
+      savedNormalGr=$('gr').value;
+      $('gr').value='15';
+      $('gx').textContent='Bank mode: growth is your assumed Book Value growth % (edit it if needed).';
+    }else{
+      if(savedNormalGr!==null&&!active)$('gr').value=savedNormalGr;
+      $('gx').textContent='';
+    }
     calc();
+    if(active)fetchAll();
   });
   var had=false;try{had=!!localStorage.getItem('mvsak')}catch(e){}
   load();mode();
