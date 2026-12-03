@@ -11,14 +11,15 @@
 html,body{margin:0;background:#07080d;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{min-height:100vh}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 12% 8%,rgba(70,50,255,.75),transparent 42%),radial-gradient(circle at 92% 28%,rgba(220,50,140,.6),transparent 40%),radial-gradient(circle at 8% 62%,rgba(20,150,230,.6),transparent 42%),radial-gradient(circle at 90% 92%,rgba(30,200,110,.5),transparent 38%),#07080d}
-.app{max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 90px)}
+.app{max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 90px)}
 .hd{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 10px;gap:8px}
 .hd b{font-size:22px;font-weight:600}.hd span{font-size:12px;color:#c9cde0}
-.top{display:flex;gap:8px;align-items:center;margin-bottom:6px}
-.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-bottom:12px}
-.col{display:flex;flex-direction:column;gap:8px}
-.lb{font-size:11px;color:#c9cde0;margin:0 0 4px 10px}
-.sec{font-size:13px;font-weight:600;margin:2px 4px 8px}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:7px}
+.conds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px;margin-bottom:10px}
+.col{display:flex;flex-direction:column;gap:7px}
+.lb{font-size:12px;color:#c9cde0;margin:0 0 5px 10px;line-height:1.25}
+.sec{font-size:14px;font-weight:600;margin:2px 4px 8px}
 .g{position:relative;border-radius:26px;padding:4px;background:linear-gradient(150deg,rgba(255,255,255,.38),rgba(255,255,255,.06) 45%,rgba(255,255,255,.2));border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 2px rgba(255,255,255,.8),inset 0 -2px 4px rgba(255,255,255,.2),0 10px 20px -10px var(--c),0 3px 8px rgba(0,0,0,.45);min-width:0;transform:translateZ(0)}
 .g::after{content:"";position:absolute;left:16px;right:16px;top:2px;height:6px;border-radius:6px;background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,0));opacity:.65;pointer-events:none}
 .ln{position:relative;height:40px;border-radius:22px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;background:var(--bg);box-shadow:inset 0 -10px 16px -6px var(--c),inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(0,0,0,.35);font-size:14px;font-weight:500;overflow:hidden;min-width:0}
@@ -33,13 +34,29 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .sw.on .ln{color:#fff;--bg:linear-gradient(#17382a,#06120b);--c:#4ddc7a}
 .sw.on .dot{background:#35e060;box-shadow:0 0 8px #35e060}
 #bk{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
-.st{font-size:11px;color:#c9cde0;margin:0 6px 8px;min-height:14px;line-height:1.3}.st.err{color:#ff8a94}
+.cd{border-radius:22px;--c:#a79bff}
+.cd .ln{height:36px;border-radius:18px;padding:0 11px;gap:6px;justify-content:flex-start;--bg:linear-gradient(#2c2f3c,#0d0e14)}
+.cd.okb{--c:#4ddc7a}.cd.okb .ln{--bg:linear-gradient(#17382a,#06120b);--c:#4ddc7a}
+.cd.badb{--c:#ff5a6a}.cd.badb .ln{--bg:linear-gradient(#4a141c,#140508);--c:#ff5a6a}
+.cd-ic{color:#c9cde0;opacity:.9}
+.cd.okb .cd-ic{color:#6dff95}.cd.badb .cd-ic{color:#ff8a94}
+.cd-t{font-size:12px;font-weight:600;color:#e6e9f7;display:flex;align-items:center;gap:3px;white-space:nowrap;flex:1;min-width:0}
+.cd input{all:unset;color:#fff;text-align:center;border-bottom:1px dashed rgba(255,255,255,.45);font:inherit;width:24px}
+.cd-s{font-size:11px;font-weight:700;margin-left:auto;white-space:nowrap}
+.st{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#c9cde0;margin:0 6px 8px;line-height:1.3}
+.st:empty{display:none}
+.st-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:#e6e9f7}
+.st-b{flex:none;font-size:11px;font-weight:600;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#d7dcf2;white-space:nowrap}
+.st-b:empty{display:none}
+.st.err{display:block;color:#ff8a94;background:rgba(255,90,106,.12);border:1px solid rgba(255,90,106,.32);border-radius:12px;padding:5px 10px;margin:0 2px 8px}
+.gx{font-size:12px;color:#c9cde0;margin:0 6px 12px;line-height:1.4}
+.gx:empty{display:none}
 .rc .ln{gap:10px}
 .k{font-size:13px;font-weight:600;min-width:44px}
 .big{flex:1;font-size:18px;font-weight:600;white-space:nowrap}
 .bd{font-size:11px;font-weight:600;padding:4px 9px;border-radius:12px;background:#35e060;color:#04260f;white-space:nowrap}
 .bd.no{background:#ff6b78;color:#3a0309}.bd.up{background:#7fd0ff;color:#04202e}.bd:empty{display:none}
-.vd{margin-bottom:10px}.vd .ln{justify-content:center;font-size:14px}
+.vd{margin-bottom:8px}.vd .ln{justify-content:center;font-size:14px}
 svg{display:block;flex:none}
 .tb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:calc(100% - 32px);max-width:428px;z-index:5;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
 .tb .ln{padding:4px;gap:4px}
@@ -88,7 +105,25 @@ svg{display:block;flex:none}
         </div>
       </label>
     </div>
-    <div class="st" id="st">Type a stock name or symbol, then tap search.</div>
+
+    <div class="conds">
+      <div class="g cd" id="sc1">
+        <div class="ln">
+          <svg class="cd-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+          <div class="cd-t"><span>Sales &gt;</span><input id="c1min" inputmode="decimal" value="14" aria-label="Minimum sales growth percent"><span>%</span></div>
+          <span class="cd-s" id="c1s"></span>
+        </div>
+      </div>
+      <div class="g cd" id="sc2">
+        <div class="ln">
+          <svg class="cd-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <div class="cd-t"><span>4Y &ge;</span><input id="c2min" inputmode="decimal" value="2" aria-label="Minimum 4 year price multiplier"><span>&times;</span></div>
+          <span class="cd-s" id="c2s"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="st" id="st"></div>
 
     <div class="gr">
       <div><div class="lb">CMP</div><div class="g" style="--c:#4ddc7a"><div class="ln" style="--bg:linear-gradient(#17382a,#06120b);--c:#4ddc7a"><input id="cmp" inputmode="decimal" value="886.65" aria-label="CMP"></div></div></div>
@@ -96,7 +131,7 @@ svg{display:block;flex:none}
       <div><div class="lb">Assumed growth %</div><div class="g" style="--c:#ff5a3c"><div class="ln" style="--bg:linear-gradient(#4a1f14,#130708);--c:#ff5a3c"><input id="gr" inputmode="decimal" value="38" aria-label="Assumed growth percent"></div></div></div>
       <div><div class="lb" id="lbP">Expected PE (5Y median)</div><div class="g" style="--c:#8a6bff"><div class="ln" style="--bg:linear-gradient(#35248a,#0e0a2b);--c:#8a6bff"><input id="pe" inputmode="decimal" value="10.7" aria-label="Expected PE or Median PB"></div></div></div>
     </div>
-    <div class="st" id="gx" style="margin-top:-4px"></div>
+    <div class="gx" id="gx"></div>
 
     <div class="sec">Result</div>
     <div class="g vd" id="vd" style="--c:#4ddc7a"><div class="ln" id="vl" style="--bg:linear-gradient(#17382a,#06120b);--c:#4ddc7a"><span id="vt">Discount at all 3 levels</span></div></div>
@@ -107,7 +142,7 @@ svg{display:block;flex:none}
       <div class="g rc" style="--c:#8a6bff"><div class="ln" style="--bg:linear-gradient(#2a1650,#080c1a 60%,#14385a);--c:#8a6bff"><span class="k">X/4</span><span class="big" id="l4">0</span><span class="bd" id="d4">Discount</span></div></div>
       <div class="g rc" style="--c:#ff5fb0"><div class="ln" style="--bg:linear-gradient(#7a2a5c,#230a1b);--c:#ff5fb0"><span class="k">Target</span><span class="big" id="tg">0</span><span class="bd up" id="dt"></span></div></div>
     </div>
-    <div class="st" id="sub" style="margin-top:8px"></div>
+    <div class="st" id="sub" style="margin-top:7px;font-size:11px;justify-content:center"></div>
   </div>
 
   <div id="v2" hidden>
@@ -126,14 +161,24 @@ svg{display:block;flex:none}
 
 <script>
 (function(){
-  var ids=['nm','cmp','eps','gr','pe'],LK='mvsak_list',cur=null,curName='',last=null,filter='all',dbgL=[],reqId=0,blocked=false;
+  var ids=['nm','cmp','eps','gr','pe','c1min','c2min'],LK='mvsak_list',cur=null,curName='',last=null,filter='all',dbgL=[],reqId=0,blocked=false,ctxCache=null;
   function $(id){return document.getElementById(id)}
   function v(id){return parseFloat($(id).value)||0}
   function f(n){return Math.round(n).toLocaleString('en-IN')}
   function num(s){var m=String(s==null?'':s).replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN}
   function r2(x){return String(Math.round(x*100)/100)}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function setSt(t,err){var e=$('st');e.textContent=t;e.className='st'+(err?' err':'')}
+  function setSt(title,badge,err){
+    var e=$('st');
+    if(!title&&!badge){e.className='st';e.innerHTML='';return}
+    if(err){
+      e.className='st err';
+      e.textContent=title;
+    }else{
+      e.className='st';
+      e.innerHTML='<span class="st-n">'+esc(title)+'</span><span class="st-b">'+(badge?esc(badge):'')+'</span>';
+    }
+  }
   function note(s){if(dbgL.length<4)dbgL.push(String(s).slice(0,70))}
   function isBank(){return $('bk').checked}
   function mode(){
@@ -155,11 +200,22 @@ svg{display:block;flex:none}
   function loadList(){try{return JSON.parse(localStorage.getItem(LK)||'[]')||[]}catch(e){return[]}}
   function saveList(a){try{localStorage.setItem(LK,JSON.stringify(a))}catch(e){}}
 
+  function setCond1(state,txt){
+    $('sc1').className='g cd'+(state==='ok'?' okb':state==='bad'?' badb':'');
+    var s=$('c1s');s.textContent=txt||'';
+    s.className='cd-s'+(state==='ok'?' ok':state==='bad'?' bad':'');
+  }
+  function setCond2(state,txt){
+    $('sc2').className='g cd'+(state==='ok'?' okb':state==='bad'?' badb':'');
+    var s=$('c2s');s.textContent=txt||'';
+    s.className='cd-s'+(state==='ok'?' ok':state==='bad'?' bad':'');
+  }
+
   /* ---- invalidation ---- */
-  function invalidate(name,reason,gxText){
+  function invalidate(name,reason,gxTxt){
     blocked=true;cur=null;curName='';last=null;
-    setSt((name?name+' \u00B7 ':'')+'The Stock is Invalid \u2014 '+reason,true);
-    if(gxText!==undefined)$('gx').textContent=gxText;
+    setSt((name?name+' \u00B7 ':'')+'Invalid \u2014 '+reason,'',true);
+    if(gxTxt!==undefined)$('gx').textContent=gxTxt;
     $('vt').textContent='The Stock is Invalid';
     $('vd').style.setProperty('--c','#ff5a6a');$('vl').style.setProperty('--c','#ff5a6a');
     [2,3,4].forEach(function(k){
@@ -220,11 +276,12 @@ svg{display:block;flex:none}
     else if(act==='del'){if(confirm('Remove '+a[i].name+' from Analysed Stocks?')){a.splice(i,1);saveList(a);if(cur===s)cur=null;updCount();renderList()}}
     else if(act==='open'){
       var x=a[i];
-      blocked=false;$('bk').checked=!!x.bk;mode();
+      ctxCache=null;blocked=false;$('bk').checked=!!x.bk;mode();
       $('nm').value=x.sym;$('cmp').value=r2(x.cmp);$('eps').value=r2(x.eps);$('gr').value=r2(x.g);$('pe').value=r2(x.pe);
       cur=x.sym;curName=x.name;$('gx').textContent='';
+      setCond1('','');setCond2('','');
       calc();show(1);
-      setSt(x.name+' \u00B7 saved analysis from '+new Date(x.ts).toLocaleDateString('en-IN')+'. Tap search to refresh.');
+      setSt(x.name,'Saved '+new Date(x.ts).toLocaleDateString('en-IN'));
     }
   });
   $('ch').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;filter=b.getAttribute('data-f');renderList()});
@@ -234,7 +291,7 @@ svg{display:block;flex:none}
     blocked=false;
     var bank=isBank(),c=v('cmp'),e=v('eps'),g=v('gr'),p=v('pe');
     var e5=e*Math.pow(1+g/100,5),t=e5*p,n=0,lv=[],dc=[];
-    $('sub').textContent=bank?('Book Value in 5 yrs '+e5.toFixed(2)+' x P/B '+p):('EPS in 5 yrs '+e5.toFixed(2)+' x PE '+p);
+    $('sub').textContent=bank?('Book Value in 5 yrs '+e5.toFixed(2)+' \u00D7 P/B '+p):('EPS in 5 yrs '+e5.toFixed(2)+' \u00D7 PE '+p);
     $('tg').textContent=f(t);
     [2,3,4].forEach(function(k){
       var l=t/k,d=l>0?(l-c)/l*100:0,b=$('d'+k);
@@ -304,7 +361,6 @@ svg{display:block;flex:none}
     return o;
   }
 
-  /* 4-year price check helpers (compares only price 4 years ago vs current price) */
   function pick4Y(pts){
     if(!pts||!pts.length)return{p4:NaN,tooShort:true};
     var now=Date.now(),target=now-4*365.25*86400*1000,minOld=now-3.8*365.25*86400*1000;
@@ -418,11 +474,112 @@ svg{display:block;flex:none}
     return next();
   }
 
+  function evaluateAll(ctx,rid){
+    var d=ctx.d,sym=ctx.sym,bank=isBank(),min1=v('c1min'),sgAvg=ctx.sgAvg;
+    if(isNaN(sgAvg)){
+      setCond1('bad','\u2717');
+      invalidate(d.name||sym,'Condition 1 failed: Compounded Sales Growth not found.','');
+      return;
+    }
+    if(sgAvg<=min1){
+      setCond1('bad',r2(sgAvg)+'%\u2717');
+      invalidate(d.name||sym,'Condition 1 failed: Sales growth '+r2(sgAvg)+'% \u2264 '+r2(min1)+'%.','Sales growth: '+d.sg.map(function(x){return x[0].replace(' Years','Y')+' '+x[1]+'%'}).join(' \u00B7 ')+' \u2192 weighted avg '+r2(sgAvg)+'%');
+      return;
+    }
+    setCond1('ok',r2(sgAvg)+'%\u2713');
+
+    var pHist;
+    if(ctx.yhDone){
+      pHist=Promise.resolve(ctx.yh);
+    }else{
+      setSt(d.name||sym,'Checking 4Y price...');
+      pHist=yahooHist(sym).then(function(yh){
+        if(rid!==reqId)return null;
+        if(!isNaN(yh.p4)||yh.tooShort)return yh;
+        return screener4YPrice(ctx.html).then(function(sc){
+          yh.p4=sc.p4;yh.dt4=sc.dt4;yh.tooShort=sc.tooShort;return yh;
+        });
+      }).then(function(yh){
+        if(rid!==reqId||!yh)return null;
+        ctx.yh=yh;ctx.yhDone=true;
+        var liveCmp=isNaN(yh.cmp)?d.price:yh.cmp;
+        if(!isNaN(liveCmp))$('cmp').value=r2(liveCmp);
+        return yh;
+      });
+    }
+
+    return pHist.then(function(yh){
+      if(rid!==reqId||!yh)return;
+      var min2=v('c2min'),cmp=v('cmp'),p4=yh.p4,when=yh.dt4||'4Y';
+      if(isNaN(p4)||p4<=0||cmp<=0){
+        setCond2('bad',yh.tooShort?'<4Y':'\u2717');
+        invalidate(d.name||sym,'Condition 2 failed: '+(yh.tooShort?'Less than 4 years of price history.':'4-year-old stock price unavailable.'),'');
+        return;
+      }
+      var mult=cmp/p4;
+      if(mult<min2){
+        setCond2('bad',r2(mult)+'\u00D7\u2717');
+        invalidate(d.name||sym,'Condition 2 failed: Price '+r2(mult)+'x < '+r2(min2)+'x ('+when+' \u20B9'+r2(p4)+' \u2192 \u20B9'+r2(cmp)+').','');
+        return;
+      }
+      setCond2('ok',r2(mult)+'\u00D7\u2713');
+
+      if(ctx.valMode!==bank){
+        ctx.valMode=bank;
+        if(bank){
+          if(!isNaN(d.bv))$('eps').value=r2(d.bv);
+          var pb0=(cmp>0&&!isNaN(d.bv)&&d.bv>0)?cmp/d.bv:NaN;
+          if(!isNaN(pb0))$('pe').value=r2(pb0);
+        }else{
+          if(isNaN(d.eps)&&d.price&&d.pe)d.eps=d.price/d.pe;
+          if(!isNaN(d.eps))$('eps').value=r2(d.eps);
+          if(!isNaN(d.pe))$('pe').value=r2(d.pe);
+        }
+        if(d.g.length){
+          var avg=wAvg(d.g);
+          $('gr').value=r2(avg);
+          $('gx').textContent='Profit growth: '+d.g.map(function(x){return x[0].replace(' Years','Y')+' '+x[1]+'%'}).join(' \u00B7 ')+' \u2192 weighted avg '+r2(avg)+'%';
+        }else{
+          $('gx').textContent='Growth not found - enter it manually.';
+        }
+      }
+
+      cur=sym;curName=d.name||sym;
+      calc();
+      var medReady=ctx.medBank===bank&&!isNaN(ctx.med);
+      var pMed=medReady?Promise.resolve(ctx.med):(setSt(d.name||sym,'Loading 5Y median...'),medianOf(ctx.html,bank).then(function(m){ctx.med=m;ctx.medBank=bank;return m}));
+      return pMed.then(function(med){
+        if(rid!==reqId)return;
+        var badge,px=!isNaN(d.price)?d.price:cmp;
+        if(!medReady){
+          if(bank){
+            var pbNow=(!isNaN(px)&&!isNaN(d.bv)&&d.bv>0)?px/d.bv:NaN;
+            if(!isNaN(med))$('pe').value=r2(med);
+            else if(!isNaN(pbNow))$('pe').value=r2(pbNow);
+          }else{
+            if(!isNaN(med))$('pe').value=r2(med);
+            else if(!isNaN(d.pe))$('pe').value=r2(d.pe);
+          }
+          calc();
+        }
+        if(bank){
+          var pbDisp=(!isNaN(px)&&!isNaN(d.bv)&&d.bv>0)?px/d.bv:NaN;
+          badge='BV '+(isNaN(d.bv)?'-':r2(d.bv))+' \u00B7 P/B '+(isNaN(pbDisp)?'-':r2(pbDisp))+' \u00B7 Med '+(isNaN(med)?'-':r2(med));
+        }else{
+          badge='PE '+(isNaN(d.pe)?'-':r2(d.pe))+' \u00B7 Med '+(isNaN(med)?'-':r2(med));
+        }
+        upsert(true);
+        setSt(d.name||sym,badge);
+      });
+    });
+  }
+
   function fetchAll(){
     var q=$('nm').value.trim();if(!q)return;
-    var bank=isBank(),rid=++reqId;
-    setSt('Checking '+q.toUpperCase()+' (Condition 1: Sales growth >14%)...');
-    var sym;dbgL=[];
+    var rid=++reqId;dbgL=[];ctxCache=null;
+    setCond1('','');setCond2('','');$('gx').textContent='';
+    setSt('Fetching '+q.toUpperCase()+'...','');
+    var sym;
     return findSym(q).then(function(s){
       if(rid!==reqId)return;
       sym=s;return fetchPage(sym);
@@ -430,101 +587,44 @@ svg{display:block;flex:none}
       if(rid!==reqId||!html)return;
       var d=parsePage(html);
       if(isNaN(d.price)&&isNaN(d.pe)&&isNaN(d.bv))throw new Error('page has no price data');
-
-      /* Condition 1: Weighted average of Compounded Sales Growth (10Y, 5Y, 3Y, TTM) > 14% */
       var sgAvg=d.sg.length?wAvg(d.sg):NaN;
-      var sgTxt=d.sg.length?('Sales growth: '+d.sg.map(function(x){return x[0].replace(' Years','Y')+' '+x[1]+'%'}).join(' \u00B7 ')+' \u2192 weighted avg '+r2(sgAvg)+'%'):'Sales growth data not found';
-      if(!d.sg.length||isNaN(sgAvg)){
-        invalidate(d.name||q.toUpperCase(),'Condition 1 failed: Compounded Sales Growth not found on Screener.',sgTxt);
-        return;
-      }
-      if(sgAvg<=14){
-        invalidate(d.name||q.toUpperCase(),'Condition 1 failed: Sales growth weighted avg '+r2(sgAvg)+'% is not > 14%.',sgTxt);
-        return;
-      }
-
-      /* Condition 2: Stock price doubled from 4 years ago (e.g. 2022 -> 2026) */
-      $('gx').textContent=sgTxt+' (>14% \u2713)';
-      setSt((d.name||sym)+' \u00B7 Condition 1 passed \u2713 \u00B7 Checking Condition 2 (2x price in 4 yrs)...');
-      return yahooHist(sym).then(function(yh){
-        if(rid!==reqId)return;
-        if(!isNaN(yh.p4)||yh.tooShort)return{yh:yh,html:html,d:d,sgTxt:sgTxt,sgAvg:sgAvg};
-        return screener4YPrice(html).then(function(sc){
-          yh.p4=sc.p4;yh.dt4=sc.dt4;yh.tooShort=sc.tooShort;
-          return{yh:yh,html:html,d:d,sgTxt:sgTxt,sgAvg:sgAvg};
-        });
-      });
-    }).then(function(ctx){
-      if(rid!==reqId||!ctx)return;
-      var d=ctx.d,yh=ctx.yh,cmp=isNaN(yh.cmp)?d.price:yh.cmp,p4=yh.p4,when=yh.dt4||'4Y ago';
-      if(isNaN(cmp)||isNaN(p4)||p4<=0){
-        invalidate(d.name||q.toUpperCase(),'Condition 2 failed: '+(yh.tooShort?'Less than 4 years of price history available.':'4-year-old stock price not available.'),ctx.sgTxt+' (>14% \u2713)');
-        return;
-      }
-      var mult=cmp/p4;
-      if(cmp<2*p4){
-        invalidate(d.name||q.toUpperCase(),'Condition 2 failed: Price not doubled ('+when+' \u20B9'+r2(p4)+' \u2192 now \u20B9'+r2(cmp)+', '+r2(mult)+'x < 2x).',ctx.sgTxt+' (>14% \u2713) \u00B7 '+when+': '+r2(mult)+'x');
-        return;
-      }
-
-      /* Passed both Condition 1 and Condition 2 -> proceed to X/2 calculation */
-      d.cmp=cmp;d.p4=p4;d.mult=mult;
-      var gx=$('gx');
-      $('cmp').value=r2(cmp);
-      if(bank){
-        if(!isNaN(d.bv))$('eps').value=r2(d.bv);
-        var pb0=(!isNaN(cmp)&&!isNaN(d.bv)&&d.bv>0)?cmp/d.bv:NaN;
-        if(!isNaN(pb0))$('pe').value=r2(pb0);
-      }else{
-        if(isNaN(d.eps)&&d.price&&d.pe)d.eps=d.price/d.pe;
-        if(!isNaN(d.eps))$('eps').value=r2(d.eps);
-        if(!isNaN(d.pe))$('pe').value=r2(d.pe);
-      }
-      var gInfo='Sales avg '+r2(ctx.sgAvg)+'% \u2713 \u00B7 '+when+' \u20B9'+r2(p4)+'\u2192\u20B9'+r2(cmp)+' ('+r2(mult)+'x) \u2713';
-      if(d.g.length){
-        var avg=wAvg(d.g);
-        $('gr').value=r2(avg);
-        gx.textContent=gInfo+' \u00B7 Profit growth: '+d.g.map(function(x){return x[0].replace(' Years','Y')+' '+x[1]+'%'}).join(' \u00B7 ')+' \u2192 weighted avg '+r2(avg)+'%';
-      }else{
-        gx.textContent=gInfo+' \u00B7 Profit growth not found - enter manually.';
-      }
-      cur=sym;curName=d.name||sym;
-      calc();
-      setSt((d.name||q.toUpperCase())+' \u00B7 Passed both checks \u2713 \u00B7 loading 5Y median...');
-      return medianOf(ctx.html,bank).then(function(med){d.med=med;return d});
-    }).then(function(d){
-      if(rid!==reqId||!d)return;
-      var pt,why=dbgL.join(' / ')||'unknown';
-      if(bank){
-        var px=!isNaN(d.price)?d.price:d.cmp;
-        var pbNow=(!isNaN(px)&&!isNaN(d.bv)&&d.bv>0)?px/d.bv:NaN;
-        if(!isNaN(d.med))$('pe').value=r2(d.med);
-        else if(!isNaN(pbNow))$('pe').value=r2(pbNow);
-        pt='Book Value '+(isNaN(d.bv)?'NOT FOUND':d.bv)+' \u00B7 P/B now '+(isNaN(pbNow)?'-':r2(pbNow))+' \u00B7 5Y median P/B '+(isNaN(d.med)?'NOT FOUND ('+why+'), used current P/B':r2(d.med));
-      }else{
-        if(!isNaN(d.med))$('pe').value=r2(d.med);
-        else if(!isNaN(d.pe))$('pe').value=r2(d.pe);
-        pt='PE now '+(isNaN(d.pe)?'-':d.pe)+' \u00B7 5Y median PE '+(isNaN(d.med)?'NOT FOUND ('+why+'), used current PE':r2(d.med));
-      }
-      calc();upsert(true);
-      setSt((d.name||q.toUpperCase())+' \u00B7 '+pt,isNaN(d.med));
+      ctxCache={sym:sym,html:html,d:d,sgAvg:sgAvg,yh:null,yhDone:false,med:NaN,medBank:null,valMode:null};
+      return evaluateAll(ctxCache,rid);
     }).catch(function(e){
       if(rid!==reqId)return;
-      setSt("Couldn't fetch data ("+((e&&e.message)||'error')+(dbgL.length?' / '+dbgL.join(' / '):'')+"). Check internet or the stock name. You can still type the values.",true);
+      setSt("Couldn't fetch data ("+((e&&e.message)||'error')+(dbgL.length?' / '+dbgL.join(' / '):'')+"). Check internet or stock name.",'',true);
     });
   }
+
+  function onCondEdit(){
+    save();
+    if(ctxCache){
+      var rid=++reqId;
+      evaluateAll(ctxCache,rid);
+    }else if(!blocked){
+      calc();
+    }
+  }
+
   $('go').addEventListener('click',fetchAll);
   $('nm').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('nm').blur();fetchAll()}});
-  $('nm').addEventListener('input',function(){cur=null});
+  $('nm').addEventListener('input',function(){cur=null;ctxCache=null});
+  $('c1min').addEventListener('input',onCondEdit);
+  $('c2min').addEventListener('input',onCondEdit);
+  $('cmp').addEventListener('input',function(){
+    if(ctxCache)onCondEdit();
+    else calc();
+  });
   $('bk').addEventListener('change',function(){
     var active=cur;
     cur=null;mode();
+    if(ctxCache){var rid=++reqId;evaluateAll(ctxCache,rid);return}
     if(!blocked)calc();
     if(active)fetchAll();
   });
   var had=false;try{had=!!localStorage.getItem('mvsak')}catch(e){}
   load();mode();
-  ids.forEach(function(i){if(i!=='nm')$(i).addEventListener('input',calc)});
+  ['eps','gr','pe'].forEach(function(i){$(i).addEventListener('input',calc)});
   calc();updCount();
   if(had)fetchAll();
 })();
