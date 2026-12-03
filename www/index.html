@@ -38,7 +38,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .k{font-size:13px;font-weight:600;min-width:44px}
 .big{flex:1;font-size:18px;font-weight:600;white-space:nowrap}
 .bd{font-size:11px;font-weight:600;padding:4px 9px;border-radius:12px;background:#35e060;color:#04260f;white-space:nowrap}
-.bd.no{background:#ff6b78;color:#3a0309}.bd.up{background:#7fd0ff;color:#04202e}
+.bd.no{background:#ff6b78;color:#3a0309}.bd.up{background:#7fd0ff;color:#04202e}.bd:empty{display:none}
 .vd{margin-bottom:10px}.vd .ln{justify-content:center;font-size:14px}
 svg{display:block;flex:none}
 .tb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:calc(100% - 32px);max-width:428px;z-index:5;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
@@ -126,7 +126,7 @@ svg{display:block;flex:none}
 
 <script>
 (function(){
-  var ids=['nm','cmp','eps','gr','pe'],LK='mvsak_list',cur=null,curName='',last=null,filter='all',dbgL=[],reqId=0;
+  var ids=['nm','cmp','eps','gr','pe'],LK='mvsak_list',cur=null,curName='',last=null,filter='all',dbgL=[],reqId=0,blocked=false;
   function $(id){return document.getElementById(id)}
   function v(id){return parseFloat($(id).value)||0}
   function f(n){return Math.round(n).toLocaleString('en-IN')}
@@ -154,6 +154,22 @@ svg{display:block;flex:none}
   function load(){try{var o=JSON.parse(localStorage.getItem('mvsak')||'null');if(o){ids.forEach(function(i){if(o[i]!==undefined)$(i).value=o[i]});$('bk').checked=!!o.bk}}catch(e){}}
   function loadList(){try{return JSON.parse(localStorage.getItem(LK)||'[]')||[]}catch(e){return[]}}
   function saveList(a){try{localStorage.setItem(LK,JSON.stringify(a))}catch(e){}}
+
+  /* ---- invalidation ---- */
+  function invalidate(name,reason,gxText){
+    blocked=true;cur=null;curName='';last=null;
+    setSt((name?name+' \u00B7 ':'')+'The Stock is Invalid \u2014 '+reason,true);
+    if(gxText!==undefined)$('gx').textContent=gxText;
+    $('vt').textContent='The Stock is Invalid';
+    $('vd').style.setProperty('--c','#ff5a6a');$('vl').style.setProperty('--c','#ff5a6a');
+    [2,3,4].forEach(function(k){
+      $('l'+k).textContent='\u2014';
+      var b=$('d'+k);b.textContent='';b.className='bd';
+    });
+    $('tg').textContent='\u2014';
+    var tb=$('dt');tb.textContent='';tb.className='bd';
+    $('sub').textContent=reason;
+  }
 
   /* ---- records ---- */
   function updCount(){$('t2').textContent='Analysed Stocks ('+loadList().length+')'}
@@ -189,7 +205,7 @@ svg{display:block;flex:none}
     $('v1').hidden=t!==1;$('v2').hidden=t!==2;
     $('t1').className='tn'+(t===1?' on':'');$('t2').className='tn'+(t===2?' on':'');
     if(t===2)renderList();
-    else calc();
+    else if(!blocked)calc();
     window.scrollTo(0,0);
   }
   $('t1').addEventListener('click',function(){show(1)});
@@ -204,7 +220,7 @@ svg{display:block;flex:none}
     else if(act==='del'){if(confirm('Remove '+a[i].name+' from Analysed Stocks?')){a.splice(i,1);saveList(a);if(cur===s)cur=null;updCount();renderList()}}
     else if(act==='open'){
       var x=a[i];
-      $('bk').checked=!!x.bk;mode();
+      blocked=false;$('bk').checked=!!x.bk;mode();
       $('nm').value=x.sym;$('cmp').value=r2(x.cmp);$('eps').value=r2(x.eps);$('gr').value=r2(x.g);$('pe').value=r2(x.pe);
       cur=x.sym;curName=x.name;$('gx').textContent='';
       calc();show(1);
@@ -215,6 +231,7 @@ svg{display:block;flex:none}
 
   /* ---- calculation ---- */
   function calc(){
+    blocked=false;
     var bank=isBank(),c=v('cmp'),e=v('eps'),g=v('gr'),p=v('pe');
     var e5=e*Math.pow(1+g/100,5),t=e5*p,n=0,lv=[],dc=[];
     $('sub').textContent=bank?('Book Value in 5 yrs '+e5.toFixed(2)+' x P/B '+p):('EPS in 5 yrs '+e5.toFixed(2)+' x PE '+p);
@@ -253,13 +270,12 @@ svg{display:block;flex:none}
       if(!m)throw new Error('none');return decodeURIComponent(m[1]);
     }).catch(function(){return q.toUpperCase().replace(/\s+/g,'')});
   }
-  /* try the consolidated page first, then the standalone page (banks are often standalone only) */
   function fetchPage(sym){
     var base='https://www.screener.in/company/'+encodeURIComponent(sym)+'/';
     return get(base+'consolidated/').catch(function(e){note('page: '+((e&&e.message)||e));return get(base)});
   }
   function parsePage(html){
-    var doc=new DOMParser().parseFromString(html,'text/html'),o={g:[]},h1=doc.querySelector('h1');
+    var doc=new DOMParser().parseFromString(html,'text/html'),o={sg:[],g:[]},h1=doc.querySelector('h1');
     o.name=h1?h1.textContent.replace(/\s+/g,' ').trim():'';
     doc.querySelectorAll('li').forEach(function(li){
       var t=li.textContent.replace(/\s+/g,' ').trim(),m;
@@ -274,22 +290,76 @@ svg{display:block;flex:none}
         for(var i=c.length-1;i>0;i--){var x=num(c[i].textContent);if(!isNaN(x)){o.eps=x;break}}
       }
     });
-    function growth(root){
+    function tbl(root,re){
       var out=[];root.querySelectorAll('table').forEach(function(t){
-        if(out.length||!/Compounded Profit Growth/.test(t.textContent))return;
+        if(out.length||!re.test(t.textContent))return;
         t.querySelectorAll('tr').forEach(function(tr){
           var c=tr.querySelectorAll('td');
           if(c.length>=2){var x=num(c[1].textContent);if(!isNaN(x))out.push([c[0].textContent.replace(':','').trim(),x])}
         });
       });return out;
     }
-    o.g=growth(pl);if(!o.g.length)o.g=growth(doc);
+    o.sg=tbl(pl,/Compounded Sales Growth/);if(!o.sg.length)o.sg=tbl(doc,/Compounded Sales Growth/);
+    o.g=tbl(pl,/Compounded Profit Growth/);if(!o.g.length)o.g=tbl(doc,/Compounded Profit Growth/);
     return o;
   }
-  function yahooPrice(sym){
+
+  /* 4-year price check helpers (compares only price 4 years ago vs current price) */
+  function pick4Y(pts){
+    if(!pts||!pts.length)return{p4:NaN,tooShort:true};
+    var now=Date.now(),target=now-4*365.25*86400*1000,minOld=now-3.8*365.25*86400*1000;
+    if(pts[0][0]>minOld)return{p4:NaN,tooShort:true};
+    var best=null,bestD=1e18;
+    for(var i=0;i<pts.length;i++){
+      var d=Math.abs(pts[i][0]-target);
+      if(d<bestD){bestD=d;best=pts[i]}
+    }
+    if(!best||bestD>90*86400*1000)return{p4:NaN,tooShort:true};
+    return{p4:best[1],dt4:new Date(best[0]).toLocaleDateString('en-IN',{month:'short',year:'numeric'}),tooShort:false};
+  }
+  function yahooHist(sym){
     var ys=encodeURIComponent(sym)+(/^\d+$/.test(sym)?'.BO':'.NS');
-    return get('https://query1.finance.yahoo.com/v8/finance/chart/'+ys+'?interval=1d&range=1d',true)
-      .then(function(j){return j.chart.result[0].meta.regularMarketPrice}).catch(function(){return NaN});
+    return get('https://query1.finance.yahoo.com/v8/finance/chart/'+ys+'?interval=1wk&range=5y',true).then(function(j){
+      var res=j&&j.chart&&j.chart.result&&j.chart.result[0];
+      if(!res)return{cmp:NaN,p4:NaN};
+      var cmp=res.meta?res.meta.regularMarketPrice:NaN;
+      var ts=res.timestamp||[],cl=(res.indicators&&res.indicators.quote&&res.indicators.quote[0]&&res.indicators.quote[0].close)||[],pts=[];
+      for(var i=0;i<ts.length;i++){
+        if(ts[i]&&cl[i]!=null&&!isNaN(cl[i])&&cl[i]>0)pts.push([ts[i]*1000,cl[i]]);
+      }
+      var r=pick4Y(pts);
+      return{cmp:cmp,p4:r.p4,dt4:r.dt4,tooShort:r.tooShort};
+    }).catch(function(){return{cmp:NaN,p4:NaN}});
+  }
+  function screenerIds(html){
+    var list=[],m;
+    if((m=html.match(/data-company-id=["']?(\d+)/))&&list.indexOf(m[1])<0)list.push(m[1]);
+    if((m=html.match(/data-warehouse-id=["']?(\d+)/))&&list.indexOf(m[1])<0)list.push(m[1]);
+    return list;
+  }
+  function screener4YPrice(html){
+    var idsL=screenerIds(html);
+    if(!idsL.length)return Promise.resolve({p4:NaN});
+    var isCons=/View\s+Standalone/i.test(html),cs=isCons?['true','false']:['false','true'],qs=['Price-DMA50-DMA200-Volume','Price'],tries=[];
+    qs.forEach(function(q){idsL.forEach(function(id){cs.forEach(function(c){tries.push([id,q,c])})})});
+    var xh={'X-Requested-With':'XMLHttpRequest','Referer':'https://www.screener.in/'},i=0;
+    function next(){
+      if(i>=tries.length)return Promise.resolve({p4:NaN});
+      var t=tries[i++],url='https://www.screener.in/api/company/'+t[0]+'/chart/?q='+encodeURIComponent(t[1])+'&days=1825&consolidated='+t[2];
+      return get(url,true,xh).catch(function(){return get(url,true)}).then(function(j){
+        var ds=(j&&j.datasets)||[],ps=null;
+        ds.forEach(function(s){if(!ps&&/^price/i.test((s.metric||s.label||'').trim()))ps=s});
+        if(!ps||!ps.values||!ps.values.length)return next();
+        var pts=[];
+        ps.values.forEach(function(r){
+          var dt=Date.parse(r[0]),px=num(r[1]);
+          if(!isNaN(dt)&&!isNaN(px)&&px>0)pts.push([dt,px]);
+        });
+        var res=pick4Y(pts);
+        return(!isNaN(res.p4)||res.tooShort)?res:next();
+      }).catch(function(){return next()});
+    }
+    return next();
   }
 
   /* 5-year median PE or P/B from the Screener chart */
@@ -319,7 +389,6 @@ svg{display:block;flex:none}
     var xh={'X-Requested-With':'XMLHttpRequest','Referer':'https://www.screener.in/'};
     return get(url,true,xh).catch(function(){return get(url,true)}).then(readMed);
   }
-  /* read the chart query Screener itself uses, from the chart buttons on the page */
   function pageQs(html,bank){
     var out=[];
     try{
@@ -333,11 +402,9 @@ svg{display:block;flex:none}
     return out;
   }
   function medianOf(html,bank){
-    var list=[],m,tries=[],qs=pageQs(html,bank);
+    var list=screenerIds(html),tries=[],qs=pageQs(html,bank);
     var defs=bank?['Price to book value-Median PBV-Book value','Price to book value-Median PBV','Price to book value']:['Price to Earning-Median PE-EPS'];
     defs.forEach(function(d){if(qs.indexOf(d)<0)qs.push(d)});
-    if((m=html.match(/data-company-id=["']?(\d+)/))&&list.indexOf(m[1])<0)list.push(m[1]);
-    if((m=html.match(/data-warehouse-id=["']?(\d+)/))&&list.indexOf(m[1])<0)list.push(m[1]);
     if(!list.length){note('no id on page');return Promise.resolve(NaN)}
     var isCons=/View\s+Standalone/i.test(html);
     var cs=isCons?['true','false']:['false','true'];
@@ -354,7 +421,7 @@ svg{display:block;flex:none}
   function fetchAll(){
     var q=$('nm').value.trim();if(!q)return;
     var bank=isBank(),rid=++reqId;
-    setSt('Fetching '+q.toUpperCase()+' ...');
+    setSt('Checking '+q.toUpperCase()+' (Condition 1: Sales growth >14%)...');
     var sym;dbgL=[];
     return findSym(q).then(function(s){
       if(rid!==reqId)return;
@@ -363,32 +430,71 @@ svg{display:block;flex:none}
       if(rid!==reqId||!html)return;
       var d=parsePage(html);
       if(isNaN(d.price)&&isNaN(d.pe)&&isNaN(d.bv))throw new Error('page has no price data');
+
+      /* Condition 1: Weighted average of Compounded Sales Growth (10Y, 5Y, 3Y, TTM) > 14% */
+      var sgAvg=d.sg.length?wAvg(d.sg):NaN;
+      var sgTxt=d.sg.length?('Sales growth: '+d.sg.map(function(x){return x[0].replace(' Years','Y')+' '+x[1]+'%'}).join(' \u00B7 ')+' \u2192 weighted avg '+r2(sgAvg)+'%'):'Sales growth data not found';
+      if(!d.sg.length||isNaN(sgAvg)){
+        invalidate(d.name||q.toUpperCase(),'Condition 1 failed: Compounded Sales Growth not found on Screener.',sgTxt);
+        return;
+      }
+      if(sgAvg<=14){
+        invalidate(d.name||q.toUpperCase(),'Condition 1 failed: Sales growth weighted avg '+r2(sgAvg)+'% is not > 14%.',sgTxt);
+        return;
+      }
+
+      /* Condition 2: Stock price doubled from 4 years ago (e.g. 2022 -> 2026) */
+      $('gx').textContent=sgTxt+' (>14% \u2713)';
+      setSt((d.name||sym)+' \u00B7 Condition 1 passed \u2713 \u00B7 Checking Condition 2 (2x price in 4 yrs)...');
+      return yahooHist(sym).then(function(yh){
+        if(rid!==reqId)return;
+        if(!isNaN(yh.p4)||yh.tooShort)return{yh:yh,html:html,d:d,sgTxt:sgTxt,sgAvg:sgAvg};
+        return screener4YPrice(html).then(function(sc){
+          yh.p4=sc.p4;yh.dt4=sc.dt4;yh.tooShort=sc.tooShort;
+          return{yh:yh,html:html,d:d,sgTxt:sgTxt,sgAvg:sgAvg};
+        });
+      });
+    }).then(function(ctx){
+      if(rid!==reqId||!ctx)return;
+      var d=ctx.d,yh=ctx.yh,cmp=isNaN(yh.cmp)?d.price:yh.cmp,p4=yh.p4,when=yh.dt4||'4Y ago';
+      if(isNaN(cmp)||isNaN(p4)||p4<=0){
+        invalidate(d.name||q.toUpperCase(),'Condition 2 failed: '+(yh.tooShort?'Less than 4 years of price history available.':'4-year-old stock price not available.'),ctx.sgTxt+' (>14% \u2713)');
+        return;
+      }
+      var mult=cmp/p4;
+      if(cmp<2*p4){
+        invalidate(d.name||q.toUpperCase(),'Condition 2 failed: Price not doubled ('+when+' \u20B9'+r2(p4)+' \u2192 now \u20B9'+r2(cmp)+', '+r2(mult)+'x < 2x).',ctx.sgTxt+' (>14% \u2713) \u00B7 '+when+': '+r2(mult)+'x');
+        return;
+      }
+
+      /* Passed both Condition 1 and Condition 2 -> proceed to X/2 calculation */
+      d.cmp=cmp;d.p4=p4;d.mult=mult;
       var gx=$('gx');
-      if(!isNaN(d.price))$('cmp').value=r2(d.price);
+      $('cmp').value=r2(cmp);
       if(bank){
         if(!isNaN(d.bv))$('eps').value=r2(d.bv);
-        var pb0=(!isNaN(d.price)&&!isNaN(d.bv)&&d.bv>0)?d.price/d.bv:NaN;
+        var pb0=(!isNaN(cmp)&&!isNaN(d.bv)&&d.bv>0)?cmp/d.bv:NaN;
         if(!isNaN(pb0))$('pe').value=r2(pb0);
       }else{
         if(isNaN(d.eps)&&d.price&&d.pe)d.eps=d.price/d.pe;
         if(!isNaN(d.eps))$('eps').value=r2(d.eps);
         if(!isNaN(d.pe))$('pe').value=r2(d.pe);
       }
+      var gInfo='Sales avg '+r2(ctx.sgAvg)+'% \u2713 \u00B7 '+when+' \u20B9'+r2(p4)+'\u2192\u20B9'+r2(cmp)+' ('+r2(mult)+'x) \u2713';
       if(d.g.length){
         var avg=wAvg(d.g);
         $('gr').value=r2(avg);
-        gx.textContent='Profit growth: '+d.g.map(function(x){return x[0].replace(' Years','Y')+' '+x[1]+'%'}).join(' \u00B7 ')+' \u2192 weighted avg '+r2(avg)+'%';
+        gx.textContent=gInfo+' \u00B7 Profit growth: '+d.g.map(function(x){return x[0].replace(' Years','Y')+' '+x[1]+'%'}).join(' \u00B7 ')+' \u2192 weighted avg '+r2(avg)+'%';
       }else{
-        gx.textContent='Growth not found - enter it manually.';
+        gx.textContent=gInfo+' \u00B7 Profit growth not found - enter manually.';
       }
       cur=sym;curName=d.name||sym;
       calc();
-      setSt((d.name||q.toUpperCase())+' \u00B7 loading 5Y median...');
-      return Promise.all([yahooPrice(sym),medianOf(html,bank)]).then(function(r){d.cmp=isNaN(r[0])?d.price:r[0];d.med=r[1];return d});
+      setSt((d.name||q.toUpperCase())+' \u00B7 Passed both checks \u2713 \u00B7 loading 5Y median...');
+      return medianOf(ctx.html,bank).then(function(med){d.med=med;return d});
     }).then(function(d){
       if(rid!==reqId||!d)return;
       var pt,why=dbgL.join(' / ')||'unknown';
-      if(!isNaN(d.cmp))$('cmp').value=r2(d.cmp);
       if(bank){
         var px=!isNaN(d.price)?d.price:d.cmp;
         var pbNow=(!isNaN(px)&&!isNaN(d.bv)&&d.bv>0)?px/d.bv:NaN;
@@ -413,7 +519,7 @@ svg{display:block;flex:none}
   $('bk').addEventListener('change',function(){
     var active=cur;
     cur=null;mode();
-    calc();
+    if(!blocked)calc();
     if(active)fetchAll();
   });
   var had=false;try{had=!!localStorage.getItem('mvsak')}catch(e){}
